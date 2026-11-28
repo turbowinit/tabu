@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabù</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ece7ff;--ink:#1d1245;--panel:#fff;--mute:#5b5290;--line:#cfc6f5;--y:#ffcf3f;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1040;--ink:#f3efff;--panel:#2a1c60;--mute:#b4a9ee;--line:#43348a}}
+:root[data-theme="dark"]{--bg:#1a1040;--ink:#f3efff;--panel:#2a1c60;--mute:#b4a9ee;--line:#43348a}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:800 17px/1.4 Nunito,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font:400 clamp(52px,16vw,80px)/1 'Bowlby One',Impact,sans-serif;margin:8px 0 6px}
+h1.sm{font-size:clamp(32px,10vw,48px)}
+h2{font-size:15px;margin:22px 0 8px}
+p{margin:6px 0}.mute{color:var(--mute)}.small{font-size:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1d1245}
+.in{width:100%;box-sizing:border-box;padding:12px;margin-top:8px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.chk{display:flex;gap:10px;margin-top:18px;align-items:center}
+.btn{display:block;width:100%;padding:18px;border:0;border-radius:16px;font:800 18px Nunito,sans-serif;cursor:pointer;margin-top:12px;color:#fff}
+.go{background:var(--y);color:#1d1245;margin-top:24px}
+.ok{background:#17814f}.no{background:#d62839}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.acts{display:flex;gap:12px}.acts .btn{flex:1}
+.top,.board li,.chip{display:flex;justify-content:space-between;align-items:center}
+.clock{margin:8px 0}
+#t{font:400 56px 'Bowlby One',Impact,sans-serif}#t.low{color:#d62839}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y)}
+.card{background:#fff;color:#1d1245;border-radius:20px;overflow:hidden;margin-top:14px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.word{background:var(--y);font:400 clamp(30px,10vw,46px)/1.1 'Bowlby One',Impact,sans-serif;padding:22px 16px;text-align:center;overflow-wrap:anywhere}
+.card ul{list-style:none;margin:0;padding:8px 20px 14px}
+.card li{font-size:22px;padding:7px 0;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
+.card li:last-child{border:0}
+.card li::before{content:"✕";color:#d62839}
+.board{list-style:none;padding:0;margin:16px 0}
+.board li{padding:12px 16px;border-radius:12px;background:var(--panel);margin-top:8px;border:2px solid transparent}
+.board li.now{border-color:var(--y)}.board b{font-size:22px}
+.log{list-style:none;padding:0}
+.chip{width:100%;padding:12px 16px;margin-top:8px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.chip.ok{border-left:8px solid #17814f}.chip.tabu{border-left:8px solid #d62839}.chip.skip{opacity:.7;cursor:default}
+.chip em{font-style:normal}
+details{margin-top:24px}summary{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+
+.ban{border-radius:16px;padding:14px 16px;color:#fff;margin:10px 0}
+.ban b{display:block;font:400 24px/1.2 'Bowlby One',Impact,sans-serif;margin-bottom:2px}
+.sc{display:flex;gap:8px;margin:10px 0}
+.sc div{flex:1;border-radius:12px;padding:8px;text-align:center;color:#fff;opacity:.6}
+.sc div.on{opacity:1;outline:3px solid var(--y)}
+.sc b{display:block;font-size:26px}
+.code{font:400 56px 'Bowlby One',Impact,sans-serif;letter-spacing:.12em;text-align:center;background:var(--panel);border-radius:16px;padding:12px;margin:12px 0}
+.pl{list-style:none;padding:0}.pl li{padding:10px 14px;margin-top:6px;border-radius:10px;color:#fff;display:flex;justify-content:space-between}
+.hint{background:var(--panel);border-radius:12px;padding:12px;margin:12px 0}
+.err{color:#d62839}
+.tms{display:flex;gap:8px;flex-wrap:wrap}.tms button{flex:1;min-width:90px;color:#fff;border:4px solid transparent;border-radius:12px;padding:12px;font:inherit;cursor:pointer;opacity:.7}
+.tms button[aria-pressed=true]{border-color:var(--y);opacity:1}
+.acts .in{flex:1;margin-top:12px}.acts .ghost{width:auto;padding:18px 24px}
+</style></head><body><main id="app"></main>
+<script>
+const RAW=`Pizza:pasta,mozzarella,forno,Napoli,pomodoro
+Chitarra:corde,suonare,musica,strumento,plettro
+Vulcano:lava,eruzione,Etna,montagna,fuoco
+Ombrello:pioggia,riparo,aprire,bagnato,manico
+Telefono:chiamare,numero,cellulare,squillare,pronto
+Biblioteca:libri,leggere,prestito,silenzio,scaffale
+Compleanno:torta,candeline,anni,festa,regalo
+Spiaggia:mare,sabbia,sole,ombrellone,costume
+Medico:ospedale,malato,visita,camice,cura
+Natale:albero,Babbo,regali,dicembre,presepe
+Dentista:denti,trapano,carie,bocca,dolore
+Gelato:cono,freddo,gusto,estate,cioccolato
+Aeroplano:volare,aeroporto,ali,pilota,cielo
+Orologio:ore,tempo,polso,lancette,minuti
+Cinema:film,schermo,popcorn,biglietto,sala
+Pirata:nave,tesoro,mare,uncino,bandiera
+Vampiro:sangue,Dracula,denti,notte,bara
+Calcio:pallone,gol,squadra,portiere,partita
+Scuola:studenti,maestro,banco,lezione,classe
+Matrimonio:sposa,anello,chiesa,sposo,nozze
+Caffè:espresso,tazzina,bar,caffeina,mattina
+Specchio:riflesso,vedere,vetro,immagine,bagno
+Fantasma:spirito,paura,lenzuolo,casa,morto
+Neve:inverno,freddo,bianca,sci,fiocco
+Zaino:spalle,scuola,borsa,montagna,viaggio
+Elefante:proboscide,grande,zanne,Africa,animale
+Cuoco:cucina,ristorante,chef,piatti,cibo
+Pompiere:fuoco,sirena,idrante,casco,spegnere
+Ladro:rubare,polizia,furto,prigione,borsa
+Bicicletta:pedali,ruote,pedalare,manubrio,due
+Treno:binari,stazione,locomotiva,vagone,biglietto
+Albergo:hotel,dormire,camera,turista,notte
+Mago:bacchetta,magia,cappello,trucco,incantesimo
+Robot:macchina,metallo,intelligente,automatico,futuro
+Luna:notte,cielo,satellite,piena,stelle
+Piramide:Egitto,faraone,deserto,antica,tomba
+Supermercato:spesa,carrello,cassa,negozio,prodotti
+Chiavi:porta,serratura,aprire,casa,mazzo
+Tempesta:vento,fulmini,pioggia,tuono,mare
+Cavallo:galoppo,sella,stalla,animale,criniera
+Parrucchiere:capelli,taglio,forbici,pettine,asciugare
+Giornale:notizie,edicola,quotidiano,articolo,carta
+Palestra:allenamento,muscoli,pesi,sport,fitness
+Colosseo:Roma,gladiatori,antico,anfiteatro,arena
+Tiramisù:dolce,mascarpone,caffè,savoiardi,cacao
+Gondola:Venezia,canale,gondoliere,barca,remo
+Pinocchio:burattino,naso,bugia,Geppetto,legno
+Sirena:mare,coda,pesce,mitologia,cantare
+Dinosauro:preistoria,estinto,T-Rex,fossile,rettile
+Astronauta:spazio,razzo,tuta,luna,NASA
+Cioccolato:cacao,dolce,tavoletta,marrone,fondente
+Valigia:viaggio,vacanza,bagaglio,partire,vestiti
+Tatuaggio:pelle,disegno,inchiostro,ago,corpo
+Bussola:nord,direzione,ago,orientarsi,mappa
+Lampadina:luce,accendere,elettricità,idea,lampada
+Sveglia:dormire,mattina,suonare,orologio,alzarsi
+Lavatrice:panni,bucato,lavare,detersivo,centrifuga
+Frigorifero:freddo,cibo,cucina,ghiaccio,elettrodomestico
+Divano:sedersi,salotto,sdraiarsi,cuscini,televisione
+Carnevale:maschera,coriandoli,Venezia,travestimento,febbraio
+Pasqua:uovo,coniglio,primavera,resurrezione,colomba
+Montagna:cima,scalare,alta,neve,escursione
+Terremoto:scossa,crollo,terra,sismico,magnitudo
+Cactus:deserto,spine,pianta,pungere,verde
+Orso:bosco,miele,grizzly,pelo,letargo
+Pinguino:Antartide,ghiaccio,uccello,nero,freddo
+Giraffa:collo,alta,Africa,macchie,animale
+Squalo:mare,denti,pinna,pesce,predatore
+Camaleonte:colore,cambiare,rettile,lingua,mimetizzarsi
+Ragno:ragnatela,otto,zampe,insetto,Spiderman
+Farfalla:bruco,ali,insetto,volare,colorata
+Ape:miele,pungiglione,alveare,fiori,regina
+Campeggio:tenda,natura,dormire,sacco,falò
+Altalena:bambini,parco,dondolare,scivolo,corde
+Circo:clown,tendone,acrobata,leone,spettacolo
+Clown:circo,naso,rosso,ridere,pagliaccio
+Teatro:palco,attori,sipario,commedia,spettacolo
+Pittore:quadro,pennello,colori,dipingere,tela
+Poeta:versi,rima,poesia,scrivere,Dante
+Gladiatore:Roma,arena,spada,combattere,Colosseo
+Cavaliere:armatura,cavallo,medioevo,spada,castello
+Castello:re,torre,medioevo,fossato,principessa
+Principessa:regina,castello,corona,favola,principe
+Drago:fuoco,volare,ali,mostro,leggenda
+Strega:scopa,magia,Halloween,pozione,cappello
+Zucca:Halloween,arancione,verdura,intagliare,ortaggio
+Regalo:pacco,compleanno,donare,Natale,fiocco
+Fiore:petali,rosa,profumo,giardino,pianta
+Giardino:piante,fiori,erba,prato,orto
+Bosco:alberi,foresta,funghi,passeggiata,legno
+Fiume:acqua,ponte,scorrere,mare,riva
+Cascata:acqua,cadere,fiume,Niagara,salto
+Isola:mare,acqua,spiaggia,nave,deserta
+Autostrada:macchine,pedaggio,strada,veloce,casello
+Semaforo:rosso,verde,giallo,strada,incrocio
+Patente:guidare,esame,auto,documento,punti
+Taxi:tassista,auto,città,tariffa,giallo
+Metropolitana:sotto,treno,città,fermata,biglietto
+Farmacia:medicine,pillole,medico,croce,ricetta
+Febbre:termometro,caldo,malato,influenza,temperatura
+Occhiali:vedere,lenti,naso,vista,sole
+Cappello:testa,coprire,sole,berretto,paglia
+Scarpe:piedi,suola,tacco,camminare,lacci
+Cravatta:collo,nodo,camicia,giacca,elegante
+Doccia:acqua,bagno,sapone,lavarsi,shampoo
+Spazzolino:denti,dentifricio,lavare,bocca,setole
+Candela:cera,fiamma,accendere,luce,torta
+Telecomando:televisione,canale,tasto,pile,divano
+Spaghetti:pasta,forchetta,italiano,piatto,sugo
+Parmigiano:formaggio,grattugiato,Parma,stagionato,pasta
+Vino:uva,bottiglia,rosso,bicchiere,cantina
+Birra:luppolo,bionda,pub,spuma,boccale
+Colazione:mattina,cornetto,latte,caffè,biscotti
+Hamburger:panino,carne,patatine,fast food,manzo
+Pane:forno,farina,panettiere,crosta,mollica
+Formaggio:latte,caseificio,mucca,pecorino,crosta
+Pesce:mare,rete,squame,pescatore,acquario
+Lasagne:pasta,ragù,besciamella,forno,sfoglia
+Panettone:Natale,uvetta,Milano,dolce,candito
+Cappuccino:caffè,latte,schiuma,mattina,bar
+Banana:scimmia,giallo,buccia,frutto,sbucciare
+Anguria:estate,rossa,semi,frutto,fetta
+Limone:giallo,acido,agrume,spremere,limonata
+Cipolla:piangere,occhi,tagliare,ortaggio,strati
+Patata:fritta,terra,tubero,purè,patatine
+Aglio:spicchio,odore,vampiri,cucina,bulbo
+Torta:dolce,forno,fetta,pasticceria,crema
+Stadio:calcio,tifosi,partita,spalti,campo
+Tennis:racchetta,rete,pallina,campo,Wimbledon
+Nuoto:acqua,piscina,tuffo,stile,nuotare
+Maratona:correre,gara,chilometri,fatica,traguardo
+Olimpiadi:medaglia,sport,atleti,fiamma,cerchi
+Pugile:guantoni,ring,combattere,pugno,boxe
+Basket:canestro,palla,palleggiare,squadra,americano
+Pianoforte:tasti,suonare,musica,bianchi,neri
+Violino:archetto,corde,orchestra,suonare,Stradivari
+Batteria:tamburi,bacchette,suonare,rock,ritmo
+Cantante:voce,canzone,microfono,concerto,cantare
+Discoteca:ballare,musica,notte,DJ,locale
+Karaoke:cantare,microfono,testo,musica,locale
+Radio:ascoltare,onde,musica,antenna,frequenza
+Computer:schermo,tastiera,mouse,internet,portatile
+Internet:rete,web,connessione,sito,navigare
+Videogioco:console,giocare,joystick,schermo,livello
+Selfie:foto,telefono,braccio,sorriso,autoscatto
+Stampante:carta,inchiostro,stampare,foglio,ufficio
+Ufficio:lavoro,scrivania,capo,computer,colleghi
+Sindaco:comune,città,eletto,fascia,paese
+Avvocato:tribunale,legge,processo,difendere,giudice
+Giudice:tribunale,sentenza,processo,legge,toga
+Poliziotto:divisa,arrestare,pistola,ladro,sirena
+Soldato:esercito,guerra,divisa,arma,caserma
+Infermiere:ospedale,medico,siringa,camice,cura
+Ingegnere:progetto,ponte,costruire,calcoli,laurea
+Giornalista:notizie,intervista,articolo,giornale,microfono
+Insegnante:scuola,alunni,lezione,cattedra,voti
+Pilota:aereo,volare,cabina,comandante,aeroporto
+Falegname:legno,martello,sega,mobili,chiodi
+Idraulico:tubi,acqua,rubinetto,perdita,chiave
+Contadino:campo,trattore,terra,agricoltore,raccolto
+Pescatore:canna,pesce,mare,rete,barca
+Cameriere:ristorante,tavolo,vassoio,ordinare,servire
+Martello:chiodi,legno,battere,attrezzo,incudine
+Forbici:tagliare,carta,lame,sarta,capelli
+Scala:salire,gradini,pioli,alto,piano
+Ascensore:piano,palazzo,bottone,salire,porta
+Finestra:vetro,aprire,casa,affacciarsi,tenda
+Tavolo:sedie,mangiare,gambe,legno,cucina
+Letto:dormire,materasso,cuscino,camera,coperte
+Tazza:caffè,bere,manico,ceramica,tè
+Forchetta:coltello,mangiare,posate,punte,piatto
+Bottiglia:acqua,tappo,vetro,vino,collo
+Zucchero:dolce,caffè,bianco,cubetto,cucchiaino
+Delfino:mare,intelligente,salto,pinna,acquario
+Leone:re,savana,criniera,ruggito,felino
+Gatto:miagolare,felino,baffi,fusa,topo
+Cane:abbaiare,osso,guinzaglio,fedele,animale
+Coniglio:orecchie,carota,saltare,pelo,Pasqua
+Gallina:uovo,pollaio,cova,penne,contadino
+Rana:stagno,salto,verde,gracidare,principe
+Serpente:veleno,strisciare,rettile,sibilo,pelle
+Pipistrello:notte,ali,caverna,volare,Batman
+Canguro:Australia,salto,marsupio,tasca,cucciolo
+Sogno:dormire,notte,incubo,sognare,letto
+Vacanza:mare,viaggio,ferie,relax,estate
+Tesoro:pirata,oro,mappa,scrigno,nascosto
+Arcobaleno:colori,pioggia,sole,cielo,sette
+Abbraccio:braccia,stringere,affetto,amico,caldo
+Sorpresa:regalo,festa,inaspettato,urlare,compleanno
+Risotto:riso,zafferano,brodo,Milano,cremoso
+Gnocchi:patate,pasta,sugo,farina,palline
+Ravioli:ripieno,pasta,ricotta,sfoglia,brodo
+Polenta:mais,farina,giallo,mestolo,Nord
+Frittata:uova,padella,pranzo,rotonda,girare
+Uova:gallina,guscio,tuorlo,albume,sodo
+Burro:latte,panetto,spalmare,grasso,pane
+Olio:oliva,condire,bottiglia,extravergine,friggere
+Miele:api,dolce,vasetto,alveare,giallo
+Marmellata:frutta,vasetto,spalmare,fragole,colazione
+Biscotto:latte,dolce,croccante,inzuppare,colazione
+Caramella:zucchero,dolce,bambini,gusto,incarto
+Popcorn:cinema,mais,scoppiare,burro,salato
+Patatine:fritte,sacchetto,sale,croccanti,patate
+Fragola:rossa,frutto,panna,estate,piccola
+Mela:frutto,albero,rossa,Newton,Adamo
+Uva:vino,grappolo,vigna,frutto,acini
+Arancia:spremuta,agrume,succo,frutto,spicchi
+Ananas:tropicale,frutto,pizza,spine,Hawaii
+Cocco:palma,tropicale,latte,noce,spiaggia
+Pistacchio:verde,frutto,gelato,Sicilia,guscio
+Noce:guscio,schiaccianoci,albero,cervello,frutta
+Funghi:bosco,porcini,raccogliere,cappella,gambo
+Pomodoro:rosso,salsa,orto,insalata,ortaggio
+Insalata:verde,lattuga,condire,fresca,piatto
+Peperoncino:piccante,rosso,calabrese,bruciare,spezia
+Zuppa:brodo,minestra,caldo,cucchiaio,verdure
+Tè:caldo,bustina,tazza,limone,inglese
+Succo:frutta,bere,spremuta,bottiglia,arancia
+Cocktail:alcol,bar,shaker,ghiaccio,ombrellino
+Brindisi:bicchieri,alzare,festa,salute,vino
+Cena:sera,tavola,mangiare,pasto,ristorante
+Barbecue:carne,griglia,fuoco,giardino,brace
+Ristorante:menu,cameriere,mangiare,tavolo,conto
+Bar:caffè,banco,bere,cornetto,barista
+Museo:quadri,arte,visita,mostra,statue
+Chiesa:preghiera,campane,messa,prete,altare
+Aeroporto:aerei,valigie,partenze,voli,controllo
+Stazione:treni,binari,biglietto,banchina,partenze
+Porto:navi,barche,molo,mare,pescherecci
+Faro:luce,mare,costa,navi,torre
+Ospedale:medico,malato,infermiere,ambulanza,letto
+Prigione:carcere,sbarre,detenuto,cella,evasione
+Banca:soldi,conto,sportello,prestito,cassaforte
+Mercato:bancarelle,frutta,comprare,piazza,venditore
+Cimitero:tombe,morti,lapide,fiori,silenzio
+Deserto:sabbia,cammello,caldo,oasi,dune
+Grotta:buio,caverna,roccia,stalattiti,pipistrelli
+Oceano:mare,acqua,profondo,Atlantico,onde
+Lago:acqua,barca,riva,pesce,montagna
+Ghiacciaio:ghiaccio,montagna,Alpi,neve,freddo
+Piazza:centro,fontana,gente,città,monumento
+Fontana:acqua,piazza,monete,Trevi,zampillo
+Torre:alta,Pisa,pendente,campanile,castello
+Ponte:fiume,attraversare,strada,arco,sopra
+Palazzo:grande,edificio,piani,nobile,re
+Parco:alberi,panchina,bambini,passeggiata,verde
+Zoo:animali,gabbia,visita,leone,biglietto
+Acquario:pesci,vasca,mare,vetro,delfini
+Casinò:gioco,roulette,fiches,soldi,Vegas
+Venezia:canali,laguna,Carnevale,Italia,ponti
+Parigi:Francia,Eiffel,torre,capitale,Senna
+Londra:Inghilterra,Big Ben,Tamigi,capitale,pioggia
+Giappone:Tokyo,sushi,samurai,Oriente,sakura
+Egitto:faraoni,piramidi,Nilo,deserto,mummie
+Panettiere:pane,forno,farina,mattina,pasta
+Macellaio:carne,coltello,bistecca,negozio,bancone
+Barista:caffè,bar,banco,cappuccino,servire
+Sarto:abito,ago,filo,cucire,misure
+Muratore:mattoni,cantiere,casa,calce,costruire
+Elettricista:corrente,fili,luce,cavi,impianto
+Meccanico:auto,officina,motore,riparare,chiave
+Postino:lettere,bicicletta,consegnare,posta,casa
+Attore:film,teatro,copione,palco,recitare
+Regista:film,ciak,set,attori,cinema
+Scrittore:libri,romanzo,penna,storie,autore
+Fotografo:macchina,scatti,foto,obiettivo,flash
+Architetto:progetto,casa,disegni,edificio,cantiere
+Scienziato:laboratorio,esperimenti,ricerca,camice,scoperta
+Veterinario:animali,cane,medico,cura,gatto
+Barbiere:barba,rasoio,capelli,taglio,negozio
+Marinaio:nave,mare,porto,divisa,equipaggio
+Re:corona,regno,trono,castello,regina
+Regina:corona,trono,Inghilterra,regno,principe
+Papa:Vaticano,Roma,Chiesa,pontefice,bianco
+Presidente:capo,Stato,repubblica,eletto,governo
+Spia:segreta,007,nascondersi,informazioni,agente
+Detective:indagine,indizi,investigare,lente,crimine
+Cacciatore:fucile,caccia,bosco,prede,cane
+Bagnino:spiaggia,mare,salvare,fischietto,rosso
+Autista:autobus,guidare,volante,patente,passeggeri
+Cuscino:letto,testa,morbido,piume,dormire
+Coperta:letto,caldo,inverno,lana,coprire
+Tenda:finestra,campeggio,stoffa,tessuto,coprire
+Tappeto:pavimento,persiano,volante,salotto,piedi
+Lampada:luce,tavolo,accendere,lampadina,scrivania
+Calendario:giorni,mesi,anno,date,appeso
+Agenda:appuntamenti,giorni,scrivere,pagine,impegni
+Borsa:donna,manico,portare,cuoio,spalla
+Portafoglio:soldi,banconote,carte,tasca,monete
+Moneta:euro,soldi,metallo,testa,croce
+Ombrellone:spiaggia,sole,ombra,mare,palo
+Maglione:lana,inverno,caldo,maniche,vestito
+Giacca:cappotto,maniche,vestito,tasche,cerniera
+Pantaloni:gambe,jeans,vestito,tasche,cintura
+Cintura:pantaloni,fibbia,stringere,cuoio,vita
+Calzini:piedi,scarpe,paia,lana,buco
+Guanti:mani,dita,inverno,freddo,pelle
+Sciarpa:collo,lana,inverno,freddo,avvolgere
+Anello:dito,oro,matrimonio,gioiello,diamante
+Collana:collo,perle,gioiello,catenina,ciondolo
+Orecchini:orecchie,gioiello,oro,pendenti,buchi
+Profumo:odore,fragranza,bottiglia,spruzzare,fiori
+Rossetto:labbra,trucco,rosso,donna,colore
+Pettine:capelli,denti,pettinare,spazzola,testa
+Asciugamano:bagno,asciugare,spugna,doccia,mare
+Rasoio:barba,lama,schiuma,radersi,viso
+Ago:filo,cucire,punta,pungere,sarta
+Corda:nodo,legare,lunga,saltare,fune
+Catena:anello,ferro,bicicletta,legare,lucchetto
+Lucchetto:chiave,chiudere,catena,porta,serratura
+Scatola:cartone,contenere,coperchio,pacco,oggetti
+Paracadute:cielo,lanciarsi,aereo,aprire,cadere
+Binocolo:vedere,lontano,lenti,occhi,osservare
+Microscopio:lenti,piccolo,laboratorio,ingrandire,scienza
+Telescopio:stelle,cielo,lenti,astronomia,osservare
+Calcolatrice:numeri,conti,tasti,matematica,somma
+Penna:scrivere,inchiostro,foglio,biro,punta
+Matita:scrivere,gomma,disegnare,grafite,punta
+Quaderno:scuola,pagine,scrivere,appunti,righe
+Libro:pagine,leggere,autore,copertina,storia
+Lettera:busta,francobollo,posta,scrivere,destinatario
+Mappa:strada,cartina,orientarsi,paese,percorso
+Bandiera:Stato,colori,asta,nazione,sventolare
+Medaglia:oro,vincitore,sport,collo,premio
+Trofeo:coppa,vincitore,premio,gara,oro
+Palloncino:aria,gonfiare,festa,scoppiare,elio
+Fuochi artificiali:botti,cielo,Capodanno,esplosioni,colori
+Capodanno:dicembre,mezzanotte,brindisi,festa,anno
+Befana:calza,scopa,epifania,vecchia,carbone
+Halloween:zucca,costumi,dolcetto,streghe,paura
+Tigre:strisce,felino,giungla,India,ruggire
+Lupo:bosco,ululare,branco,cattivo,luna
+Volpe:rossa,coda,astuta,bosco,gallina
+Scimmia:banana,albero,scimpanzé,saltare,zoo
+Coccodrillo:fiume,denti,lacrime,rettile,verde
+Tartaruga:guscio,lenta,lepre,mare,rettile
+Lumaca:guscio,lenta,bava,corna,chiocciola
+Balena:mare,enorme,mammifero,Moby Dick,getto
+Polpo:tentacoli,otto,mare,inchiostro,molle
+Medusa:mare,trasparente,urticante,spiaggia,bruciare
+Aquila:rapace,volare,artigli,uccello,montagna
+Gufo:notte,occhi,saggio,uccello,ululare
+Pappagallo:parlare,colorato,ripetere,uccello,ali
+Piccione:città,piazza,uccello,grigio,becchime
+Cigno:lago,bianco,collo,uccello,elegante
+Pecora:lana,gregge,belare,pastore,montagna
+Mucca:latte,pascolo,muggire,fattoria,macchie
+Maiale:fattoria,grugnito,rosa,prosciutto,fango
+Asino:orecchie,raglio,fattoria,testardo,carico
+Topo:formaggio,gatto,coda,piccolo,trappola
+Zanzara:pungere,estate,sangue,insetto,fastidio
+Mosca:insetto,ali,fastidiosa,volare,ronzio
+Formica:insetto,piccola,formicaio,lavoratrice,zucchero
+Lucciola:luce,notte,insetto,estate,brillare
+Panda:bambù,Cina,bianco,nero,orso
+Koala:Australia,eucalipto,dormire,albero,marsupiale
+Zebra:strisce,Africa,bianco,nero,cavallo
+Ippopotamo:fiume,grosso,Africa,acqua,bocca
+Cammello:deserto,gobba,sete,dromedario,sabbia
+Foca:mare,pelliccia,ghiaccio,circo,baffi
+Fenicottero:rosa,palude,uccello,trampoli,collo
+Pallavolo:rete,palla,schiacciata,squadra,spiaggia
+Rugby:ovale,meta,mischia,placcare,palla
+Golf:buca,mazza,pallina,prato,campo
+Surf:onda,tavola,mare,cavalcare,spiaggia
+Pattinaggio:ghiaccio,pattini,scivolare,ruote,pista
+Yoga:meditazione,posizioni,tappetino,respiro,relax
+Danza:ballare,musica,ballerina,passi,corpo
+Scacchi:re,pedone,scacchiera,regina,torre
+Carte:mazzo,giocare,poker,assi,mescolare
+Puzzle:pezzi,incastro,immagine,comporre,gioco
+Bowling:birilli,palla,pista,strike,scarpe
+Biliardo:stecca,palle,buca,tavolo,bar
+Freccette:bersaglio,lanciare,punti,pub,centro
+Ciclismo:bicicletta,Giro,pedalare,corsa,salita
+Arrampicata:parete,corda,montagna,salire,roccia
+Televisione:schermo,canali,programmi,guardare,serie
+Cuffie:orecchie,musica,ascoltare,cavo,suono
+Fotocamera:foto,obiettivo,scatto,flash,immagini
+Spina:presa,corrente,elettricità,cavo,attaccare
+Caricabatterie:telefono,cavo,presa,batteria,spina
+Password:segreta,accesso,codice,account,dimenticata
+Email:posta,messaggio,computer,inviare,indirizzo
+Drone:volare,telecamera,eliche,telecomando,cielo
+Satellite:spazio,orbita,Terra,antenna,Luna
+Razzo:spazio,lanciare,decollo,fuoco,astronauta
+Elicottero:volare,eliche,pilota,pala,atterrare
+Sottomarino:mare,profondità,periscopio,nave,fondo
+Moto:due ruote,casco,motore,Vespa,veloce
+Camion:grande,trasporto,strada,merci,autista
+Autobus:fermata,passeggeri,città,biglietto,autista
+Ambulanza:sirena,ospedale,soccorso,malato,veloce
+Barca:remi,mare,vela,acqua,lago
+Nave:mare,porto,crociera,capitano,grande
+Compito:scuola,casa,esercizi,voto,maestro
+Esame:università,voto,studiare,professore,ansia
+Laurea:università,tesi,corona,alloro,dottore
+Weekend:sabato,domenica,riposo,fine,settimana
+Estate:caldo,mare,sole,vacanza,stagione
+Inverno:freddo,neve,stagione,cappotto,Natale
+Pioggia:ombrello,nuvole,gocce,bagnato,acqua
+Vento:aria,soffiare,tempesta,aquilone,brezza
+Nuvola:cielo,bianca,pioggia,grigia,vapore
+Fulmine:tuono,temporale,luce,cielo,lampo
+Sole:giorno,luce,caldo,stella,cielo
+Stella:cielo,notte,luminosa,Sole,brillare
+Fuoco:fiamme,caldo,bruciare,legna,incendio
+Ghiaccio:freddo,cubetto,acqua,congelato,bibita
+Ombra:sole,luce,scura,seguire,sotto
+Eco:montagna,voce,ripetere,suono,rimbombo
+Silenzio:rumore,zitto,quiete,muto,biblioteca
+Fretta:veloce,tardi,correre,tempo,ritardo
+Sonno:dormire,letto,stanco,notte,sbadigliare
+Risata:ridere,divertente,barzelletta,allegria,suono
+Lacrima:piangere,occhio,triste,goccia,viso
+Bacio:labbra,amore,dare,coppia,guancia
+Famiglia:mamma,papà,figli,casa,parenti
+Nonno:nipoti,vecchio,anziano,papà,nonna
+Neonato:bebè,piccolo,culla,latte,pannolino
+Gemelli:due,uguali,fratelli,nascita,identici
+Segreto:nascosto,confidare,sapere,bocca,dire
+Bugia:falso,dire,verità,naso,Pinocchio
+Mistero:giallo,enigma,sconosciuto,indizi,segreto
+Lotteria:biglietto,numeri,vincere,estrazione,fortuna
+Magia:mago,bacchetta,incantesimo,trucco,fata
+Fata:magia,ali,bacchetta,favola,bosco
+Gigante:enorme,alto,favola,grande,fagiolo
+Cenerentola:scarpetta,principe,carrozza,matrigna,favola
+Mummia:Egitto,bende,faraone,antica,tomba
+Zombie:morto,cervello,vivente,camminare,film
+Alieno:spazio,verde,UFO,Marte,extraterrestre
+Supereroe:mantello,potere,maschera,salvare,fumetto
+Fumetto:vignette,disegni,supereroe,leggere,balloon`;
+const W=RAW.trim().split('\n').map(l=>{const[a,b]=l.split(':');return{w:a,t:b.split(',')}});
+const TM=[['Rossi','#d62839'],['Blu','#2a6df4'],['Verdi','#17814f'],['Arancioni','#c25e00']];
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,uid=Math.random().toString(36).slice(2,8),G=null,P={},V='menu',msg='',name='',code='',host=true,online=false,subs=[],lastTick=0,lastK='',t0=Date.now(),ac=null;
+const FB='https://tabu-e7bec-default-rtdb.europe-west1.firebasedatabase.app';/* Incolla qui l'indirizzo del Realtime Database Firebase, es. https://NOME-default-rtdb.europe-west1.firebasedatabase.app */
+const J=async(m,p,b)=>{const r=await fetch(FB.replace(/\/$/,'')+'/'+p+'.json',{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+const snap=(id,d)=>({id,exists:d!=null,data:()=>d});
+function watch(p,fn){let busy=0,again=0,es;const run=async()=>{if(busy){again=1;return}busy=1;try{fn(await J('GET',p))}catch(e){}busy=0;if(again){again=0;run()}};
+ try{es=new EventSource(FB.replace(/\/$/,'')+'/'+p+'.json');es.addEventListener('put',run);es.addEventListener('patch',run)}catch(e){}
+ const iv=setInterval(run,4000);run();return()=>{es&&es.close();clearInterval(iv)}}
+const mk=p=>({set:o=>J('PUT',p,o),update:o=>J('PATCH',p,o),delete:()=>J('DELETE',p),get:async()=>snap(p.split('/').pop(),await J('GET',p)),onSnapshot:fn=>watch(p,d=>fn(snap(p.split('/').pop(),d)))});
+const DB={doc:mk,collection:p=>({add:o=>J('POST',p,o),onSnapshot:fn=>{const seen=new Set();return watch(p,d=>{d=d||{};const ks=Object.keys(d);fn({docs:ks.map(k=>snap(k,d[k])),docChanges:()=>ks.filter(k=>!seen.has(k)).map(k=>(seen.add(k),{type:'added',doc:snap(k,d[k])}))})})}})};
+const norm=g=>(g.log=g.log||[],g.scores=g.scores||[],g.deck=g.deck||[],g);
+let rooms=[];
+const roomsHtml=()=>rooms.length?rooms.map(([k,v])=>`<button class="chip" data-a="rj" data-c="${esc(k)}"><span>Stanza ${esc(k)} di ${esc(v.host)}</span><em>Entra</em></button>`).join(''):'<p class="mute">Nessuna stanza aperta al momento.</p>';
+function loadRooms(){J('GET','lobbies').then(d=>{rooms=Object.entries(d||{}).filter(([k,v])=>Date.now()-v.t<108e5).sort((a,b)=>b[1].t-a[1].t);const e=$('#rl');if(e)e.innerHTML=roomsHtml()}).catch(()=>{})}
+const C={n:2,time:60,rounds:3,skips:3,sound:true};
+const newG=()=>({phase:'lobby',n:C.n,time:C.time,rounds:C.rounds,skips:C.skips,scores:[],turn:0,deck:[],di:0,cur:0,endAt:0,log:[],sk:0,code});
+const ptsOf=()=>G.log.reduce((a,x)=>a+(x.r=='ok')-(x.r=='tabu'),0);
+const tn=i=>TM[i][0],cur=()=>G.turn%G.n;
+const ids=t=>Object.keys(P).filter(i=>P[i].team==t).sort((a,b)=>P[a].t-P[b].t);
+const desc=()=>{const l=ids(cur());return l.length?l[Math.floor(G.turn/G.n)%l.length]:null};
+const role=()=>!online?'all':uid==desc()?'desc':(P[uid]&&P[uid].team==cur()?'guess':'judge');
+const pn=i=>esc((P[i]||{}).name||'un giocatore');
+function beep(f,d,type='sine'){if(!C.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const buzz=p=>{if(C.sound)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const seenSet=()=>{try{return JSON.parse(localStorage.tabuSeen||'[]')}catch(e){return[]}};
+function mark(i){try{localStorage.tabuSeen=JSON.stringify(seenSet().filter(x=>x!=i).concat(i).slice(-250))}catch(e){}}
+function shuffle(){const a=W.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}const sn=seenSet(),pos=x=>sn.indexOf(x);a.sort((x,y)=>pos(x)-pos(y));G.deck=a;G.di=0}
+function draw(){if(G.di>=G.deck.length)shuffle();G.cur=G.deck[G.di++];mark(G.cur)}
+
+function sync(){render();if(online&&host)db.doc('rooms/'+code).set(G).catch(()=>{msg='Connessione persa';render()})}
+function apply(a){const p=G.phase;
+ if(a.t=='start'&&(p=='lobby'||p=='final')){G.scores=Array(G.n).fill(0);G.turn=0;shuffle();G.phase='ready'}
+ else if(a.t=='go'&&p=='ready'){G.log=[];G.sk=G.skips;draw();G.endAt=Date.now()+G.time*1000;G.phase='play'}
+ else if(a.turn===G.turn&&p=='play'){
+  if(a.t=='ok'||a.t=='tabu'){G.log.push({w:W[G.cur].w,r:a.t});draw()}
+  else if(a.t=='skip'&&G.sk>0){if(G.skips<99)G.sk--;G.log.push({w:W[G.cur].w,r:'skip'});draw()}
+  else return}
+ else if(a.turn===G.turn&&p=='sum'){
+  const x=G.log[a.v];
+  if(a.t=='tg'&&x&&x.r!='skip')x.r=x.r=='ok'?'tabu':'ok';
+  else if(a.t=='next'){G.scores[cur()]+=ptsOf();G.turn++;G.phase=G.turn>=G.n*G.rounds?'final':'ready'}
+  else return}
+ else return;
+ sync()}
+function act(t,v){const a={t,v:v??0,turn:G.turn,by:uid,ts:Date.now()};
+ if(t=='ok')beep(880,.12);
+ if(t=='tabu'){beep(120,.3,'sawtooth');buzz(250)}
+ if(online&&!host)db.collection('rooms/'+code+'/acts').add(a).catch(()=>{msg='Azione non inviata';render()});else apply(a)}
+
+setInterval(()=>{if(!G||G.phase!='play')return;const l=Math.max(0,G.endAt-Date.now()),s=Math.ceil(l/1000),t=$('#t'),b=$('#bar');
+ if(t){t.textContent=s;t.classList.toggle('low',s<=10)}
+ if(b)b.style.width=l/(G.time*10)+'%';
+ if(s<=5&&s>0&&s!=lastTick){lastTick=s;beep(660,.08)}
+ if(l<=0&&host){beep(440,.6,'square');buzz([200,100,200]);G.phase='sum';sync()}},200);
+
+function listen(){
+ subs.push(db.collection('rooms/'+code+'/players').onSnapshot(s=>{P={};s.docs.forEach(d=>P[d.id]=d.data());render()}));
+ if(host)subs.push(db.collection('rooms/'+code+'/acts').onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type=='added'){const a=c.doc.data();if(a.ts>=t0-1000)apply(a)}})));
+ else subs.push(db.doc('rooms/'+code).onSnapshot(s=>{if(s.exists){G=norm(s.data());render()}}))}
+const me=team=>db.doc('rooms/'+code+'/players/'+uid).set({name:name.trim(),team,t:Date.now()});
+async function create(){
+ if(!name.trim()){msg='Scrivi il tuo nome';return render()}
+ code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+ online=true;host=true;t0=Date.now();G=newG();V='game';msg='';
+ try{await db.doc('rooms/'+code).set(G);await db.doc('lobbies/'+code).set({host:name.trim(),t:Date.now()});listen();await me(0)}catch(e){msg='Impossibile creare la stanza';V='menu';online=false}
+ render()}
+async function join(){const c=code.trim().toUpperCase();
+ if(!name.trim()||c.length!=4){msg='Scrivi il tuo nome e il codice di 4 lettere';return render()}
+ try{const s=await db.doc('rooms/'+c).get();if(!s.exists){msg='Stanza non trovata';return render()}
+  code=c;G=norm(s.data());online=true;host=false;V='game';msg='';listen();await me(0)}
+ catch(e){msg='Impossibile entrare nella stanza';online=false;V='menu'}
+ render()}
+function leave(){if(online&&host&&db)db.doc('lobbies/'+code).delete().catch(()=>{});subs.forEach(f=>f());subs=[];G=null;P={};online=false;host=true;V='menu';render()}
+
+const exit=()=>'<button class="btn ghost" data-a="out">Esci dalla partita</button>';
+const sc=()=>`<div class="sc">${G.scores.map((s,i)=>`<div class="${G.phase!='final'&&i==cur()?'on':''}" style="background:${TM[i][1]}">${tn(i)}<b>${s}</b></div>`).join('')}</div>`;
+
+function menu(){const o=db?'':'disabled';
+ return `<h1>Tabù</h1><p class="mute">Fai indovinare la parola senza dire quelle vietate. Gioca su un telefono o da casa con gli amici.</p>
+ <button class="btn go" data-a="loc">Un solo telefono</button>
+ <h2>Da casa, ognuno col suo telefono</h2>
+ <input class="in" id="nm" value="${esc(name)}" maxlength="14" placeholder="Il tuo nome" aria-label="Il tuo nome">
+ <button class="btn ok" data-a="mk" ${o}>Crea una stanza</button>
+ <div class="acts"><input class="in" id="cd" maxlength="4" placeholder="Codice" value="${esc(code)}" aria-label="Codice stanza"><button class="btn ghost" data-a="jn" ${o}>Entra</button></div>
+ ${db?'':'<p class="mute small">Multiplayer non configurato: inserisci l’indirizzo del database nella costante FB all’inizio dello script.</p>'}<p class="err">${esc(msg)}</p>
+ ${db?'<h2>Stanze aperte</h2><div id="rl">'+roomsHtml()+'</div><button class="btn ghost" data-a="rf">Aggiorna elenco</button>':''}
+ <details><summary>Come si gioca</summary><ol><li>Una persona vede la carta e fa indovinare la parola in alto alla sua squadra.</li><li>Non può dire la parola, né le cinque vietate.</li><li>L’altra squadra controlla e preme Tabù se sbaglia: −1.</li><li>Ogni parola indovinata vale +1. Vince chi ha più punti.</li></ol></details>
+ <p class="mute small">${W.length} parole, ognuna con 5 parole vietate.</p>`}
+
+function lobby(){
+ const seg=(k,vals,f)=>host?`<div class="seg">${vals.map(v=>`<button data-a="cf" data-k="${k}" data-v="${v}" aria-pressed="${G[k]==v}">${f?f(v):v}</button>`).join('')}</div>`:`<p>${f?f(G[k]):G[k]}</p>`;
+ const ok=Array.from({length:G.n},(_,i)=>ids(i).length>0).every(Boolean);
+ return `<h1 class="sm">${online?'Invita gli amici':'Impostazioni'}</h1>
+ ${online?`<div class="code" aria-label="Codice stanza">${esc(code)}</div><p class="mute">Gli amici aprono questa pagina e inseriscono il codice.</p>
+ <h2>Scegli la tua squadra</h2><div class="tms">${TM.slice(0,G.n).map((t,i)=>`<button data-a="tm" data-v="${i}" style="background:${t[1]}" aria-pressed="${(P[uid]||{}).team==i}">${t[0]} (${ids(i).length})</button>`).join('')}</div>
+ <ul class="pl">${Object.keys(P).map(i=>`<li style="background:${TM[P[i].team]?TM[P[i].team][1]:'#555'}"><span>${pn(i)}${i==uid?' (tu)':''}</span><span>${TM[P[i].team]?tn(P[i].team):''}</span></li>`).join('')}</ul>`:''}
+ <h2>Squadre</h2>${seg('n',[2,3,4])}<h2>Durata del turno</h2>${seg('time',[30,60,90],v=>v+' s')}
+ <h2>Giri</h2>${seg('rounds',[1,2,3,5])}<h2>Passa per turno</h2>${seg('skips',[0,1,3,99],v=>v==99?'Illimitati':v)}
+ <label class="chk"><input type="checkbox" data-a="snd" ${C.sound?'checked':''}> Suoni e vibrazione</label>
+ ${host?`<button class="btn go" data-a="st" ${ok?'':'disabled'}>Inizia la partita</button>${ok?'':'<p class="mute small">Serve almeno un giocatore per squadra.</p>'}`:'<p class="hint">Aspettiamo che l’organizzatore inizi la partita.</p>'}${exit()}`}
+
+function ready(){const i=cur(),r0=role(),d=desc();
+ return `<p class="mute">Giro ${Math.floor(G.turn/G.n)+1} di ${G.rounds}</p>${sc()}
+ <div class="ban" style="background:${TM[i][1]}"><b>Tocca a ${tn(i)}</b>${online?(r0=='desc'?'Descrivi tu: premi Via quando sei pronto.':'Descrive '+pn(d)+'.'):'Una persona descrive, la squadra indovina. Gli avversari controllano i tabù.'}</div>
+ ${r0=='guess'?'<p>Preparati ad ascoltare e indovinare!</p>':''}${r0=='judge'?'<p>Sei in giuria: vedrai la parola e premi Tabù se senti una parola vietata.</p>':''}
+ ${!online||r0=='desc'||host?`<button class="btn go" data-a="go">Via, ${G.time} secondi</button>`:''}${exit()}`}
+
+function play(){const i=cur(),r=role(),l=Math.max(0,G.endAt-Date.now()),w=W[G.cur];
+ return `<div class="ban" style="background:${TM[i][1]}"><b>${{guess:'Indovina!',judge:'Sei in giuria',desc:'Tocca a te',all:'Turno '+tn(i)}[r]}</b>${{guess:pn(desc())+' descrive per la tua squadra.',judge:'Premi Tabù se dice una parola vietata.',desc:'Fai indovinare la parola senza dire quelle vietate.',all:'Descrive una persona, gli avversari controllano.'}[r]}</div>
+ <div class="top"><div class="clock"><span id="t">${Math.ceil(l/1000)}</span></div><b>Punti turno: ${ptsOf()}</b></div><div class="bar"><i id="bar" style="width:${l/(G.time*10)}%"></i></div>
+ ${r!='guess'?`<div class="card"><div class="word">${esc(w.w)}</div><ul>${w.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<div class="hint">La parola è nascosta: ascolta i suggerimenti e rispondi a voce.</div>'}
+ <div class="acts">${r=='desc'||r=='all'?'<button class="btn ok" data-a="ok">Indovinata</button>':''}${r=='judge'||r=='all'?'<button class="btn no" data-a="tabu">Tabù!</button>':''}</div>
+ ${r=='desc'||r=='all'?`<button class="btn ghost" data-a="skip" ${G.sk>0?'':'disabled'}>Passa${G.skips<99?' ('+G.sk+')':''}</button>`:''}`}
+
+function sum(){const p=ptsOf();
+ return `<h1 class="sm">Tempo scaduto</h1>${sc()}<p class="mute">${tn(cur())} ha fatto <b>${p}</b> ${Math.abs(p)==1?'punto':'punti'} nel turno. Tocca una parola per correggerla.</p>
+ <ul class="log">${G.log.length?G.log.map((x,k)=>`<li><button class="chip ${x.r}" data-a="tg" data-v="${k}" ${x.r=='skip'?'disabled':''}><span>${esc(x.w)}</span><em>${{ok:'+1',tabu:'−1',skip:'Passata'}[x.r]}</em></button></li>`).join(''):'<li class="mute">Nessuna parola in questo turno.</li>'}</ul>
+ ${!online||role()=='desc'||host?'<button class="btn go" data-a="nx">Conferma punteggio</button>':'<p class="hint">Aspettiamo la conferma di '+pn(desc())+'.</p>'}`}
+
+function final(){const m=Math.max(...G.scores),w=G.scores.map((s,i)=>s==m?i:-1).filter(i=>i>=0);
+ return `<p class="mute">Partita finita</p><h1 class="sm">${w.length>1?'Pareggio: '+w.map(tn).join(' e '):tn(w[0])+' vince!'}</h1>${sc()}${host?'<button class="btn go" data-a="st">Rivincita</button>':''}${exit()}`}
+
+function render(){const k=V=='game'&&G?G.phase:'menu';app.innerHTML=({menu,lobby,ready,play,sum,final})[k]();if(k!=lastK)window.scrollTo(0,0);lastK=k}
+const AC={
+ loc(){online=false;host=true;code='';msg='';G=newG();V='game';render()},mk:create,jn:join,
+ cf(b){G[b.dataset.k]=+b.dataset.v;C[b.dataset.k]=G[b.dataset.k];sync()},
+ tm(b){db.doc('rooms/'+code+'/players/'+uid).update({team:+b.dataset.v}).catch(()=>{})},
+ st(){if(online&&db)db.doc('lobbies/'+code).delete().catch(()=>{});apply({t:'start'})},go(){act('go')},ok(){act('ok')},tabu(){act('tabu')},skip(){act('skip')},
+ tg(b){act('tg',+b.dataset.v)},nx(){act('next')},out:leave,rj(b){code=b.dataset.c;join()},rf:loadRooms};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='snd'){C.sound=b.checked;return}if(AC[a])AC[a](b)});
+app.addEventListener('input',e=>{if(e.target.id=='nm')name=e.target.value;if(e.target.id=='cd')code=e.target.value.toUpperCase()});
+try{uid=localStorage.tabuId||(localStorage.tabuId=uid)}catch(e){}
+if(FB){db=DB;loadRooms();setInterval(()=>{if(V=='menu')loadRooms()},5000)}
+render();
+render();
+
+</script></body></html>
